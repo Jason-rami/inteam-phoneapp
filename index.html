@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InTEAM Health — Premium Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0C1117 0%, #1A1F27 100%);
+            overflow: hidden;
+        }
+        
+        /* Presentation Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Ambient Background Layer */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(78,141,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(55,232,163,0.06) 0%, transparent 50%),
+                linear-gradient(135deg, #0C1117 0%, #1A1F27 50%, #0E1419 100%);
+            z-index: 0;
+            animation: ambientShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes ambientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+        
+        /* Slide Container */
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            padding: 40px;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Phone Frame */
+        .phone {
+            width: 390px;
+            height: 844px;
+            background: linear-gradient(145deg, rgba(12,17,23,0.95) 0%, rgba(26,31,39,0.95) 100%);
+            backdrop-filter: blur(40px);
+            border-radius: 40px;
+            box-shadow: 
+                0 40px 100px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        /* Desktop Frame */
+        .desktop {
+            width: 1400px;
+            height: 850px;
+            background: linear-gradient(145deg, rgba(12,17,23,0.98) 0%, rgba(26,31,39,0.98) 100%);
+            backdrop-filter: blur(60px);
+            border-radius: 20px;
+            box-shadow: 
+                0 50px 120px rgba(0,0,0,0.7),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        
+        /* Navigation */
+        .navigation {
+            height: 80px;
+            background: rgba(12,17,23,0.98);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 40px;
+            position: relative;
+            z-index: 1000;
+        }
+        
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(125,139,152,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-dot.active {
+            background: #4E8DFF;
+            width: 32px;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(78,141,255,0.4);
+        }
+        
+        .nav-dot:hover:not(.active) {
+            background: rgba(125,139,152,0.5);
+            transform: scale(1.2);
+        }
+        
+        .nav-arrows {
+            position: absolute;
+            left: 40px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-arrow {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 18px;
+            color: #F3F5F7;
+        }
+        
+        .nav-arrow:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(78,141,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .slide-title {
+            position: absolute;
+            right: 40px;
+            color: #7D8B98;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        /* Tooltip System */
+        .tooltip-trigger {
+            position: relative;
+            cursor: help;
+        }
+        
+        .tooltip {
+            position: absolute;
+            bottom: calc(100% + 16px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12,17,23,0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 14px 18px;
+            min-width: 220px;
+            max-width: 320px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10000;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: rgba(12,17,23,0.98);
+        }
+        
+        .tooltip-trigger:hover .tooltip {
+            opacity: 1;
+        }
+        
+        .tooltip-title {
+            font-size: 11px;
+            color: #4E8DFF;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .tooltip-text {
+            font-size: 13px;
+            color: #F3F5F7;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            height: 44px;
+            background: transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 28px;
+            color: #F3F5F7;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .time { letter-spacing: -0.3px; }
+        .indicators { 
+            display: flex; 
+            gap: 8px; 
+            align-items: center; 
+            font-size: 13px;
+            color: #7D8B98;
+        }
+        
+        /* Header */
+        .header {
+            padding: 20px 28px;
+            background: transparent;
+        }
+        
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .app-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #F3F5F7;
+            letter-spacing: -0.5px;
+        }
+        
+        .profile-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, rgba(78,141,255,0.2), rgba(55,232,163,0.2));
+            border: 1px solid rgba(78,141,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4E8DFF;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .date-indicator {
+            font-size: 13px;
+            color: #7D8B98;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            display: inline-block;
+            color: #4E8DFF;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-4px);
+        }
+        
+        .header-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #F3F5F7;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Content */
+        .content {
+            padding: 0 28px 24px;
+            height: calc(844px - 44px - 104px);
+            overflow-y: auto;
+        }
+        
+        .content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(78,141,255,0.2);
+            border-radius: 2px;
+        }
+        
+        /* Glass Card Base */
+        .glass-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(78,141,255,0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* Hero Readiness Card */
+        .hero-card {
+            background: 
+                radial-gradient(circle at 50% 0%, rgba(78,141,255,0.08) 0%, transparent 70%),
+                rgba(255,255,255,0.03);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(78,141,255,0.15);
+            border-radius: 24px;
+            padding: 36px 28px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Ambient Glow */
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(78,141,255,0.15) 0%, transparent 50%);
+            animation: ambientPulse 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes ambientPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.4; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.7; }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-label {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 24px;
+        }
+        
+        /* Readiness Ring with Halo */
+        .readiness-ring {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 28px;
+            position: relative;
+        }
+        
+        .ring-halo {
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, rgba(78,141,255,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: haloBreath 4s ease-in-out infinite;
+            filter: blur(20px);
+        }
+        
+        @keyframes haloBreath {
+            0%, 100% { opacity: 0.3; transform: scale(0.95); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+        
+        .ring-svg {
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 0 8px rgba(78,141,255,0.3));
+        }
+        
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.04);
+            stroke-width: 10;
+        }
+        
+        .ring-progress {
+            fill: none;
+            stroke: url(#readinessGradient);
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 502;
+            stroke-dashoffset: 120;
+            animation: fillRing 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes fillRing {
+            from { stroke-dashoffset: 502; }
+            to { stroke-dashoffset: 120; }
+        }
+        
+        .ring-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 64px;
+            font-weight: 700;
+            color: #F3F5F7;
+            line-height: 1;
+            letter-spacing: -2px;
+            margin-bottom: 6px;
+        }
+        
+        .score-label {
+            font-size: 14px;
+            color: #4E8DFF;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .hero-insight {
+            text-align: center;
+            font-size: 20px;
+            color: #F3F5F7;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+        
+        .hero-subtext {
+            text-align: center;
+            font-size: 15px;
+            color: #7D8B98;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        
+        /* AI Insight Card - Glass */
+        .ai-card {
+            background: 
+                linear-gradient(135deg, rgba(247,184,78,0.08) 0%, rgba(247,184,78,0.04) 100%),
+                rgba(255,255,255,0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(247,184,78,0.2);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .ai-card:hover {
+            background: 
+                linear-gradient(135deg, rgba(247,184,78,0.12) 0%, rgba(247,184,78,0.06) 100%),
+                rgba(255,255,255,0.03);
+            border-color: rgba(247,184,78,0.3);
+            box-shadow: 0 0 30px rgba(247,184,78,0.15);
+        }
+        
+        /* Line Icon Style */
+        .ai-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(247,184,78,0.1);
+            border: 1px solid rgba(247,184,78,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .ai-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: #F7B84E;
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .ai-content {
+            flex: 1;
+        }
+        
+        .ai-title {
+            font-size: 11px;
+            color: #F7B84E;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+        
+        .ai-message {
+            font-size: 15px;
+            color: #F3F5F7;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #F3F5F7;
+            margin: 28px 0 16px;
+            letter-spacing: -0.3px;
+        }
+        
+        /* Metric Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 20px 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .metric-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        
+        /* Colored Edge Indicator */
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        
+        .metric-card.optimal { 
+            --accent-color: #37E8A3; 
+            --accent-glow: rgba(55,232,163,0.3);
+        }
+        .metric-card.good { 
+            --accent-color: #4E8DFF; 
+            --accent-glow: rgba(78,141,255,0.3);
+        }
+        .metric-card.warning { 
+            --accent-color: #F7B84E; 
+            --accent-glow: rgba(247,184,78,0.3);
+        }
+        
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        
+        .metric-label {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Line Icon Container */
+        .metric-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .metric-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent-color);
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #F3F5F7;
+            line-height: 1;
+            margin-bottom: 6px;
+            letter-spacing: -1px;
+        }
+        
+        .metric-unit {
+            font-size: 14px;
+            color: #7D8B98;
+            font-weight: 500;
+            margin-left: 2px;
+        }
+        
+        .metric-status {
+            font-size: 11px;
+            color: var(--accent-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .action-btn {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 18px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .action-btn:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(78,141,255,0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .action-icon {
+            width: 24px;
+            height: 24px;
+            margin: 0 auto 10px;
+        }
+        
+        .action-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: #7D8B98;
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .action-btn:hover .action-icon svg {
+            stroke: #4E8DFF;
+        }
+        
+        .action-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #7D8B98;
+            line-height: 1.3;
+            letter-spacing: 0.3px;
+        }
+        
+        .action-btn:hover .action-label {
+            color: #F3F5F7;
+        }
+        
+        /* ECG Card with Phosphor Glow */
+        .ecg-card {
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(55,232,163,0.06) 0%, transparent 70%),
+                rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(55,232,163,0.15);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ecg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .ecg-label {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+        
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #37E8A3;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: #37E8A3;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(55,232,163,0.6);
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 10px rgba(55,232,163,0.6); }
+            50% { opacity: 0.6; transform: scale(1.3); box-shadow: 0 0 20px rgba(55,232,163,0.8); }
+        }
+        
+        .ecg-display {
+            height: 100px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid rgba(55,232,163,0.1);
+        }
+        
+        .ecg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, rgba(55,232,163,0.04) 0px, transparent 1px, transparent 20px, rgba(55,232,163,0.04) 21px),
+                repeating-linear-gradient(90deg, rgba(55,232,163,0.04) 0px, transparent 1px, transparent 20px, rgba(55,232,163,0.04) 21px);
+        }
+        
+        .ecg-wave {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 80%;
+            transform: translateY(-50%);
+        }
+        
+        .ecg-line {
+            stroke: #37E8A3;
+            stroke-width: 2;
+            fill: none;
+            filter: drop-shadow(0 0 6px rgba(55,232,163,0.8));
+            animation: drawECG 2s linear infinite;
+        }
+        
+        @keyframes drawECG {
+            0% { stroke-dashoffset: 1000; }
+            100% { stroke-dashoffset: 0; }
+        }
+        
+        .ecg-value {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        
+        .ecg-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #F3F5F7;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+        
+        .ecg-unit {
+            font-size: 16px;
+            color: #7D8B98;
+            font-weight: 500;
+        }
+        
+        .ecg-status {
+            font-size: 13px;
+            color: #37E8A3;
+            font-weight: 500;
+            margin-top: 6px;
+        }
+        
+        /* Device Status Pills */
+        .device-status {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .device-pill {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(55,232,163,0.08);
+            border: 1px solid rgba(55,232,163,0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #37E8A3;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .device-dot {
+            width: 5px;
+            height: 5px;
+            background: #37E8A3;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(55,232,163,0.6);
+        }
+        
+        /* Vital Card Large */
+        .vital-card-large {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .vital-card-large:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        
+        .vital-card-large::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        
+        .vital-card-large.oxygen { 
+            --accent-color: #4E8DFF; 
+            --accent-glow: rgba(78,141,255,0.3);
+        }
+        
+        .vital-card-large.pressure { 
+            --accent-color: #B084FF; 
+            --accent-glow: rgba(176,132,255,0.3);
+        }
+        
+        .vital-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+        
+        .vital-title {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 10px;
+        }
+        
+        .vital-icon {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .vital-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-color);
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .vital-main-value {
+            font-size: 40px;
+            font-weight: 700;
+            color: #F3F5F7;
+            line-height: 1;
+            letter-spacing: -1.5px;
+        }
+        
+        .vital-unit-large {
+            font-size: 16px;
+            color: #7D8B98;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+        
+        .vital-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .vital-status-large {
+            font-size: 11px;
+            color: var(--accent-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        /* Desktop Doctor Portal Styles */
+        .top-bar {
+            height: 64px;
+            background: rgba(12,17,23,0.98);
+            backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(78,141,255,0.2), rgba(55,232,163,0.2));
+            border: 1px solid rgba(78,141,255,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4E8DFF;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .brand {
+            font-size: 18px;
+            font-weight: 600;
+            color: #F3F5F7;
+            letter-spacing: -0.3px;
+        }
+        
+        .portal-label {
+            padding: 6px 12px;
+            background: rgba(176,132,255,0.12);
+            border: 1px solid rgba(176,132,255,0.2);
+            border-radius: 8px;
+            font-size: 10px;
+            color: #B084FF;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .notifications {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .notifications:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(78,141,255,0.3);
+        }
+        
+        .notifications svg {
+            width: 18px;
+            height: 18px;
+            stroke: #7D8B98;
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #F04E4E, #E03A3A);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(240,78,78,0.5);
+        }
+        
+        .doctor-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px 8px 8px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .doctor-profile:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(78,141,255,0.2);
+        }
+        
+        .doctor-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, rgba(55,232,163,0.2), rgba(37,200,133,0.2));
+            border: 1px solid rgba(55,232,163,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #37E8A3;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        
+        .doctor-name {
+            font-size: 13px;
+            color: #F3F5F7;
+            font-weight: 600;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background: rgba(12,17,23,0.5);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.06);
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(78,141,255,0.2);
+            border-radius: 2px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+        
+        .sidebar-title {
+            font-size: 10px;
+            color: #7D8B98;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+        }
+        
+        .patient-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .patient-item:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(78,141,255,0.2);
+        }
+        
+        .patient-item.active {
+            background: rgba(78,141,255,0.12);
+            border-color: rgba(78,141,255,0.4);
+        }
+        
+        .patient-item.alert::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--alert-color);
+            border-radius: 10px 0 0 10px;
+            box-shadow: 0 0 10px var(--alert-color);
+        }
+        
+        .patient-item.critical { --alert-color: #F04E4E; }
+        .patient-item.warning { --alert-color: #F7B84E; }
+        
+        .patient-name {
+            font-size: 13px;
+            color: #F3F5F7;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .patient-id {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 500;
+        }
+        
+        .patient-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--status-color);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--status-color);
+        }
+        
+        .status-dot.stable { --status-color: #37E8A3; }
+        .status-dot.warning { --status-color: #F7B84E; }
+        .status-dot.critical { --status-color: #F04E4E; }
+        
+        .status-text {
+            font-size: 10px;
+            color: var(--status-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dashboard {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+        }
+        
+        .dashboard::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .dashboard::-webkit-scrollbar-thumb {
+            background: rgba(78,141,255,0.2);
+            border-radius: 3px;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        
+        .dashboard-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #F3F5F7;
+            letter-spacing: -0.4px;
+        }
+        
+        .dashboard-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn-portal {
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #F3F5F7;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .action-btn-portal:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(78,141,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .action-btn-portal.primary {
+            background: linear-gradient(135deg, #F04E4E, #E03A3A);
+            border-color: rgba(240,78,78,0.5);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(240,78,78,0.3);
+        }
+        
+        .action-btn-portal.primary:hover {
+            background: linear-gradient(135deg, #FF5E5E, #F04E4E);
+            box-shadow: 0 0 30px rgba(240,78,78,0.5);
+        }
+        
+        .alert-queue {
+            margin-bottom: 28px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .alert-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        
+        .alert-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .alert-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--alert-color);
+            box-shadow: 0 0 30px var(--alert-glow);
+        }
+        
+        .alert-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--alert-color);
+            box-shadow: 0 0 10px var(--alert-color);
+        }
+        
+        .alert-card.critical {
+            --alert-color: #F04E4E;
+            --alert-glow: rgba(240,78,78,0.3);
+            --border-color: rgba(240,78,78,0.2);
+        }
+        
+        .alert-card.warning {
+            --alert-color: #F7B84E;
+            --alert-glow: rgba(247,184,78,0.3);
+            --border-color: rgba(247,184,78,0.2);
+        }
+        
+        .alert-card.normal {
+            --alert-color: #37E8A3;
+            --alert-glow: rgba(55,232,163,0.3);
+            --border-color: rgba(55,232,163,0.2);
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .alert-patient {
+            font-size: 13px;
+            color: #F3F5F7;
+            font-weight: 700;
+        }
+        
+        .alert-time {
+            font-size: 10px;
+            color: #7D8B98;
+            font-weight: 600;
+        }
+        
+        .alert-message {
+            font-size: 12px;
+            color: #7D8B98;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .alert-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--alert-color);
+            margin-bottom: 10px;
+        }
+        
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        
+        .monitor-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .monitor-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(78,141,255,0.2);
+        }
+        
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        
+        .monitor-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #F3F5F7;
+            letter-spacing: -0.2px;
+        }
+        
+        .monitor-status {
+            padding: 4px 10px;
+            background: rgba(55,232,163,0.12);
+            border: 1px solid rgba(55,232,163,0.3);
+            border-radius: 6px;
+            font-size: 9px;
+            color: #37E8A3;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .vital-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        
+        .vital-row:last-child {
+            border-bottom: none;
+        }
+        
+        .vital-label {
+            font-size: 11px;
+            color: #7D8B98;
+            font-weight: 600;
+        }
+        
+        .vital-value {
+            font-size: 13px;
+            color: #F3F5F7;
+            font-weight: 700;
+        }
+        
+        .vital-indicator {
+            width: 5px;
+            height: 5px;
+            background: var(--indicator-color);
+            border-radius: 50%;
+            margin-left: 8px;
+            box-shadow: 0 0 8px var(--indicator-color);
+        }
+        
+        .vital-indicator.normal { --indicator-color: #37E8A3; }
+        .vital-indicator.elevated { --indicator-color: #F7B84E; }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg"></div>
+    
+    <div class="presentation">
+        <!-- Slides Container -->
+        <div class="slides-container">
+            <!-- Slide 1: Home Dashboard -->
+            <div class="slide active" id="slide1">
+                <div class="phone">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="indicators">
+                            <span>⚡</span>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header">
+                        <div class="nav-bar">
+                            <div class="app-title">My Health</div>
+                            <div class="profile-icon">C</div>
+                        </div>
+                        <div class="date-indicator">Today • October 29</div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="hero-card tooltip-trigger">
+                            <div class="hero-content">
+                                <div class="card-label">READINESS</div>
+                                
+                                <div class="readiness-ring">
+                                    <div class="ring-halo"></div>
+                                    <svg class="ring-svg" width="180" height="180" viewBox="0 0 180 180">
+                                        <defs>
+                                            <linearGradient id="readinessGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" style="stop-color:#4E8DFF;stop-opacity:1" />
+                                                <stop offset="100%" style="stop-color:#37E8A3;stop-opacity:1" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+                                        <circle class="ring-progress" cx="90" cy="90" r="80"/>
+                                    </svg>
+                                    <div class="ring-center">
+                                        <div class="score-number">87</div>
+                                        <div class="score-label">OPTIMAL</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="hero-insight">Bring it on</div>
+                                <div class="hero-subtext">High recovery state. Your body is ready for intense activity and peak performance today.</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Readiness Score</div>
+                                <div class="tooltip-text">AI-calculated metric combining HRV, sleep quality, recovery status, and baseline comparison to determine optimal performance state</div>
+                            </div>
+                        </div>
+                        
+                        <div class="ai-card tooltip-trigger">
+                            <div class="ai-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                                </svg>
+                            </div>
+                            <div class="ai-content">
+                                <div class="ai-title">AI HEALTH AGENT</div>
+                                <div class="ai-message">Your HRV is 12% above baseline — recovery optimal. Consider high-intensity training.</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">AI Health Agent</div>
+                                <div class="tooltip-text">Real-time analysis engine that detects anomalies, predicts health events, and provides personalized coaching based on continuous monitoring</div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Live Vitals</div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-card optimal tooltip-trigger">
+                                <div class="metric-header">
+                                    <div class="metric-label">HEART RATE</div>
+                                    <div class="metric-icon">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="metric-value">62<span class="metric-unit">bpm</span></div>
+                                <div class="metric-status">RESTING NORMAL</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Heart Rate (ECG)</div>
+                                    <div class="tooltip-text">Continuous monitoring via Watch's single-lead ECG sensor. Detects irregular rhythms and tracks resting heart rate trends</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card optimal tooltip-trigger">
+                                <div class="metric-header">
+                                    <div class="metric-label">SPO₂</div>
+                                    <div class="metric-icon">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17 18a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM19 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM5 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="metric-value">98<span class="metric-unit">%</span></div>
+                                <div class="metric-status">OPTIMAL</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Blood Oxygen (SpO₂)</div>
+                                    <div class="tooltip-text">Measured by Watch/Ring PPG sensors. Critical for detecting respiratory issues, sleep apnea, and altitude adaptation</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card good tooltip-trigger">
+                                <div class="metric-header">
+                                    <div class="metric-label">BLOOD PRESSURE</div>
+                                    <div class="metric-icon">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M12 2v20M17 12H7M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="metric-value" style="font-size: 24px;">118/76</div>
+                                <div class="metric-status">NORMAL RANGE</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Blood Pressure</div>
+                                    <div class="tooltip-text">Calibrated oscillometric measurement from Watch. Tracks systolic/diastolic trends for cardiovascular health monitoring</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card optimal tooltip-trigger">
+                                <div class="metric-header">
+                                    <div class="metric-label">TEMPERATURE</div>
+                                    <div class="metric-icon">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="metric-value">98.2<span class="metric-unit">°F</span></div>
+                                <div class="metric-status">NORMAL</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Body Temperature</div>
+                                    <div class="tooltip-text">Continuous monitoring via Ring (finger) and EarClip (core temp). Early fever detection and infection alerts</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Quick Access</div>
+                        <div class="quick-actions">
+                            <div class="action-btn tooltip-trigger">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </div>
+                                <div class="action-label">Devices</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Device Management</div>
+                                    <div class="tooltip-text">Manage Watch, Ring, EarClip, and Clinical Adapter. Check battery levels and sync status</div>
+                                </div>
+                            </div>
+                            <div class="action-btn tooltip-trigger">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                    </svg>
+                                </div>
+                                <div class="action-label">Trends</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Health Trends</div>
+                                    <div class="tooltip-text">View HRV patterns, sleep quality analysis, activity balance, and baseline comparisons over time</div>
+                                </div>
+                            </div>
+                            <div class="action-btn tooltip-trigger">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2zM12 6v6l4 2"/>
+                                    </svg>
+                                </div>
+                                <div class="action-label">Insights</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">AI Insights</div>
+                                    <div class="tooltip-text">Personalized recommendations, daily outlook, and predictive health coaching from AI agent</div>
+                                </div>
+                            </div>
+                            <div class="action-btn tooltip-trigger">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="8.5" cy="7" r="4"/>
+                                        <polyline points="17 11 19 13 23 9"/>
+                                    </svg>
+                                </div>
+                                <div class="action-label">Doctor</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Doctor Access</div>
+                                    <div class="tooltip-text">Instant connection to your care team. Share reports and initiate telehealth consultations</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Live Vitals -->
+            <div class="slide" id="slide2">
+                <div class="phone">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="indicators">
+                            <span>⚡</span>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                        <div class="back-btn">‹</div>
+                        <div class="header-title">Live Vitals</div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="device-status tooltip-trigger">
+                            <div class="device-pill">
+                                <div class="device-dot"></div>
+                                <span>WATCH</span>
+                            </div>
+                            <div class="device-pill">
+                                <div class="device-dot"></div>
+                                <span>RING</span>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Active Devices</div>
+                                <div class="tooltip-text">Real-time connection status. Watch provides ECG/BP, Ring tracks continuous HRV and sleep metrics</div>
+                            </div>
+                        </div>
+                        
+                        <div class="ecg-card tooltip-trigger">
+                            <div class="ecg-header">
+                                <div class="ecg-label">ELECTROCARDIOGRAM</div>
+                                <div class="live-indicator">
+                                    <div class="pulse-dot"></div>
+                                    <span>LIVE</span>
+                                </div>
+                            </div>
+                            
+                            <div class="ecg-display">
+                                <div class="ecg-grid"></div>
+                                <svg class="ecg-wave" viewBox="0 0 400 100" preserveAspectRatio="none">
+                                    <path class="ecg-line" 
+                                          d="M0,50 L40,50 L45,50 L48,20 L50,80 L52,50 L60,50 L100,50 L105,50 L108,20 L110,80 L112,50 L120,50 L160,50 L165,50 L168,20 L170,80 L172,50 L180,50 L220,50 L225,50 L228,20 L230,80 L232,50 L240,50 L280,50 L285,50 L288,20 L290,80 L292,50 L300,50 L340,50 L345,50 L348,20 L350,80 L352,50 L360,50 L400,50"
+                                          style="stroke-dasharray: 1000; stroke-dashoffset: 1000;"/>
+                                </svg>
+                            </div>
+                            
+                            <div class="ecg-value">
+                                <div class="ecg-number">62</div>
+                                <div class="ecg-unit">bpm</div>
+                            </div>
+                            <div class="ecg-status">Sinus Rhythm • Normal</div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Single-Lead ECG</div>
+                                <div class="tooltip-text">Watch captures heart electrical activity. Detects arrhythmias, AFib, and irregular patterns. Medical-grade accuracy for continuous monitoring</div>
+                            </div>
+                        </div>
+                        
+                        <div class="vital-card-large oxygen tooltip-trigger">
+                            <div class="vital-header">
+                                <div>
+                                    <div class="vital-title">BLOOD OXYGEN</div>
+                                    <div class="vital-main-value">98<span class="vital-unit-large">%</span></div>
+                                </div>
+                                <div class="vital-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17 18a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM19 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM5 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="vital-meta">
+                                <div class="vital-status-large">OPTIMAL</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">SpO₂ Monitoring</div>
+                                <div class="tooltip-text">Photoplethysmography (PPG) sensors measure oxygen saturation. Critical for respiratory health, sleep apnea detection, and athletic performance</div>
+                            </div>
+                        </div>
+                        
+                        <div class="vital-card-large pressure tooltip-trigger">
+                            <div class="vital-header">
+                                <div>
+                                    <div class="vital-title">BLOOD PRESSURE</div>
+                                    <div class="vital-main-value" style="font-size: 32px;">118/76</div>
+                                </div>
+                                <div class="vital-icon">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 2v20M17 12H7M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="vital-meta">
+                                <div class="vital-status-large">NORMAL RANGE</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Blood Pressure Tracking</div>
+                                <div class="tooltip-text">Calibrated cuffless measurement. Tracks cardiovascular health trends. Alerts on hypertension or hypotension events</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Trends & Analytics -->
+            <div class="slide" id="slide3">
+                <div class="phone">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="indicators">
+                            <span>⚡</span>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                        <div class="back-btn">‹</div>
+                        <div class="header-title">Trends</div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="glass-card tooltip-trigger" style="padding: 28px 24px; margin-bottom: 20px;">
+                            <div class="card-label">HRV TREND</div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                                <div>
+                                    <div style="font-size: 40px; font-weight: 700; color: #F3F5F7; line-height: 1; margin-bottom: 6px;">64<span style="font-size: 18px; color: #7D8B98; margin-left: 4px;">ms</span></div>
+                                    <div style="font-size: 13px; color: #4E8DFF; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">30-DAY AVERAGE</div>
+                                </div>
+                                <div style="font-size: 15px; color: #37E8A3; font-weight: 700;">↑ +8%</div>
+                            </div>
+                            <div style="height: 80px; position: relative; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px; overflow: hidden;">
+                                <svg width="100%" height="100%" viewBox="0 0 300 60" preserveAspectRatio="none" style="position: absolute; inset: 0;">
+                                    <defs>
+                                        <linearGradient id="trendGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#4E8DFF;stop-opacity:0.3" />
+                                            <stop offset="100%" style="stop-color:#4E8DFF;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M0,45 L30,42 L60,38 L90,35 L120,32 L150,28 L180,25 L210,22 L240,20 L270,18 L300,15 L300,60 L0,60 Z" fill="url(#trendGradient)"/>
+                                    <path d="M0,45 L30,42 L60,38 L90,35 L120,32 L150,28 L180,25 L210,22 L240,20 L270,18 L300,15" stroke="#4E8DFF" stroke-width="2" fill="none" style="filter: drop-shadow(0 0 6px rgba(78,141,255,0.6));"/>
+                                </svg>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Heart Rate Variability</div>
+                                <div class="tooltip-text">Time variation between heartbeats. Higher HRV indicates better recovery and stress resilience. Key metric for training readiness</div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 28px 24px; margin-bottom: 20px;">
+                            <div class="card-label">SLEEP QUALITY</div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                                <div>
+                                    <div style="font-size: 40px; font-weight: 700; color: #F3F5F7; line-height: 1; margin-bottom: 6px;">84</div>
+                                    <div style="font-size: 13px; color: #37E8A3; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">WEEKLY SCORE</div>
+                                </div>
+                                <div style="font-size: 15px; color: #37E8A3; font-weight: 700;">↑ +3</div>
+                            </div>
+                            <div style="display: flex; gap: 8px; height: 80px; align-items: flex-end;">
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 58%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 66%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 72%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 62%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 78%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 68%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                                <div style="flex: 1; background: linear-gradient(180deg, #37E8A3, #25C885); height: 84%; border-radius: 6px 6px 0 0; box-shadow: 0 0 10px rgba(55,232,163,0.3);"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 12px; padding: 0 4px;">
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">M</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">T</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">W</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">T</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">F</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">S</span>
+                                <span style="font-size: 10px; color: #7D8B98; font-weight: 600;">S</span>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Sleep Analysis</div>
+                                <div class="tooltip-text">Ring tracks sleep stages (light/deep/REM) via HR and motion. Optimal recovery requires sufficient deep and REM sleep</div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Recovery Baseline</div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 24px; display: flex; justify-content: space-around; text-align: center;">
+                            <div>
+                                <div style="font-size: 11px; color: #7D8B98; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">CURRENT</div>
+                                <div style="font-size: 32px; font-weight: 700; color: #F3F5F7; line-height: 1;">87</div>
+                                <div style="font-size: 12px; color: #37E8A3; font-weight: 700; margin-top: 6px;">+12%</div>
+                            </div>
+                            <div style="width: 1px; background: rgba(255,255,255,0.06);"></div>
+                            <div>
+                                <div style="font-size: 11px; color: #7D8B98; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">BASELINE</div>
+                                <div style="font-size: 32px; font-weight: 700; color: #7D8B98; line-height: 1;">75</div>
+                            </div>
+                            <div style="width: 1px; background: rgba(255,255,255,0.06);"></div>
+                            <div>
+                                <div style="font-size: 11px; color: #7D8B98; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">PEAK</div>
+                                <div style="font-size: 32px; font-weight: 700; color: #4E8DFF; line-height: 1;">92</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Recovery Tracking</div>
+                                <div class="tooltip-text">Composite metric from HRV, sleep, and resting HR. Indicates body's adaptation to training load and stress</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: AI Insights -->
+            <div class="slide" id="slide4">
+                <div class="phone">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="indicators">
+                            <span>⚡</span>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                        <div class="back-btn">‹</div>
+                        <div class="header-title">AI Insights</div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="hero-card tooltip-trigger" style="background: linear-gradient(135deg, rgba(176,132,255,0.12) 0%, rgba(139,92,246,0.08) 100%), rgba(255,255,255,0.03); border-color: rgba(176,132,255,0.2); padding: 32px 24px; margin-bottom: 20px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                                <div style="width: 32px; height: 32px; background: rgba(176,132,255,0.15); border: 1px solid rgba(176,132,255,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" style="stroke: #B084FF; stroke-width: 2; fill: none;">
+                                        <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2zM12 6v6l4 2"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 11px; color: #B084FF; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;">YOUR DAILY OUTLOOK</div>
+                            </div>
+                            <div class="hero-insight" style="font-size: 18px; margin-bottom: 12px;">Exceptional recovery detected</div>
+                            <div class="hero-subtext">Your HRV is 12% above baseline and sleep quality reached 94. Your body is primed for high-intensity training or demanding cognitive work today.</div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">AI Daily Outlook</div>
+                                <div class="tooltip-text">Natural language summary of your health state. Synthesizes data from all devices into actionable daily guidance</div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Personalized Recommendations</div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 18px 20px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;">
+                            <div style="width: 36px; height: 36px; background: rgba(55,232,163,0.12); border: 1px solid rgba(55,232,163,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" style="stroke: #37E8A3; stroke-width: 2; fill: none;">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                </svg>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; color: #F3F5F7; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.2px;">Optimal Training Window</div>
+                                <div style="font-size: 13px; color: #7D8B98; line-height: 1.5;">Peak performance state detected. Consider HIIT or strength training between 10AM-2PM.</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Training Optimization</div>
+                                <div class="tooltip-text">AI identifies optimal windows for different activity types based on circadian rhythm, recovery status, and historical performance data</div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 18px 20px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;">
+                            <div style="width: 36px; height: 36px; background: rgba(78,141,255,0.12); border: 1px solid rgba(78,141,255,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" style="stroke: #4E8DFF; stroke-width: 2; fill: none;">
+                                    <path d="M12 2v20M17 7l-5 5-5-5"/>
+                                </svg>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; color: #F3F5F7; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.2px;">Active Recovery</div>
+                                <div style="font-size: 13px; color: #7D8B98; line-height: 1.5;">Your muscles show elevated tension. 15-20 min stretching recommended this evening.</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Recovery Guidance</div>
+                                <div class="tooltip-text">Analyzes HRV patterns and activity load to recommend rest days, active recovery, or mobility work</div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 18px 20px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;">
+                            <div style="width: 36px; height: 36px; background: rgba(247,184,78,0.12); border: 1px solid rgba(247,184,78,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" style="stroke: #F7B84E; stroke-width: 2; fill: none;">
+                                    <path d="M12 2v20M2 12h20"/>
+                                </svg>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 13px; color: #F3F5F7; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.2px;">Hydration Reminder</div>
+                                <div style="font-size: 13px; color: #7D8B98; line-height: 1.5;">You're 18% below optimal hydration. Increase water intake by 2-3 glasses today.</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Hydration Tracking</div>
+                                <div class="tooltip-text">Monitors patterns in heart rate and temperature to estimate hydration status and provide timely reminders</div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-title">Health Score Breakdown</div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 24px;">
+                            <div style="margin-bottom: 16px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-size: 12px; color: #7D8B98; font-weight: 600;">Recovery</span>
+                                    <span style="font-size: 12px; color: #F3F5F7; font-weight: 700;">92/100</span>
+                                </div>
+                                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                                    <div style="width: 92%; height: 100%; background: linear-gradient(90deg, #37E8A3, #25C885); border-radius: 3px; box-shadow: 0 0 10px rgba(55,232,163,0.4);"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 16px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-size: 12px; color: #7D8B98; font-weight: 600;">Sleep Quality</span>
+                                    <span style="font-size: 12px; color: #F3F5F7; font-weight: 700;">88/100</span>
+                                </div>
+                                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                                    <div style="width: 88%; height: 100%; background: linear-gradient(90deg, #4E8DFF, #3B7FE0); border-radius: 3px; box-shadow: 0 0 10px rgba(78,141,255,0.4);"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-size: 12px; color: #7D8B98; font-weight: 600;">HRV Status</span>
+                                    <span style="font-size: 12px; color: #F3F5F7; font-weight: 700;">85/100</span>
+                                </div>
+                                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                                    <div style="width: 85%; height: 100%; background: linear-gradient(90deg, #B084FF, #8B5CF6); border-radius: 3px; box-shadow: 0 0 10px rgba(176,132,255,0.4);"></div>
+                                </div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">Contributing Factors</div>
+                                <div class="tooltip-text">Readiness score is calculated from weighted inputs: recovery (35%), sleep (30%), HRV (20%), activity balance (10%), stress (5%)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Device Management -->
+            <div class="slide" id="slide5">
+                <div class="phone">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="indicators">
+                            <span>⚡</span>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                        <div class="back-btn">‹</div>
+                        <div class="header-title">Devices</div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="card-label">CONNECTED</div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 24px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #F3F5F7; margin-bottom: 4px; letter-spacing: -0.3px;">InTEAM Watch</div>
+                                    <div style="font-size: 11px; color: #7D8B98; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;">SERIES 1 • 2024</div>
+                                </div>
+                                <div style="width: 48px; height: 48px; background: rgba(55,232,163,0.12); border: 1px solid rgba(55,232,163,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" style="stroke: #37E8A3; stroke-width: 2; fill: none;">
+                                        <rect x="9" y="3" width="6" height="18" rx="1"/>
+                                        <path d="M9 9h6M9 12h6M9 15h6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                                <div style="flex: 1; padding: 10px 12px; background: rgba(55,232,163,0.08); border: 1px solid rgba(55,232,163,0.2); border-radius: 10px; text-align: center;">
+                                    <div style="font-size: 10px; color: #37E8A3; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">ONLINE</div>
+                                </div>
+                                <div style="flex: 1; padding: 10px 12px; background: rgba(78,141,255,0.08); border: 1px solid rgba(78,141,255,0.2); border-radius: 10px; text-align: center;">
+                                    <div style="font-size: 10px; color: #4E8DFF; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">SYNCED 2M</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; padding: 14px 16px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 16px;">
+                                <span style="font-size: 12px; color: #7D8B98; font-weight: 600;">Battery</span>
+                                <span style="font-size: 14px; color: #F3F5F7; font-weight: 700;">78%</span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">ECG</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">PPG</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">SpO₂</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">BP</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">InTEAM Watch</div>
+                                <div class="tooltip-text">Core monitoring hub: ECG, PPG, blood pressure, temperature, activity tracking. Optional probe-based ECG via Clinical Adapter</div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card tooltip-trigger" style="padding: 24px; margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #F3F5F7; margin-bottom: 4px; letter-spacing: -0.3px;">InTEAM Ring</div>
+                                    <div style="font-size: 11px; color: #7D8B98; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;">GEN 1 • SIZE 10</div>
+                                </div>
+                                <div style="width: 48px; height: 48px; background: rgba(78,141,255,0.12); border: 1px solid rgba(78,141,255,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" style="stroke: #4E8DFF; stroke-width: 2; fill: none;">
+                                        <circle cx="12" cy="12" r="8"/>
+                                        <circle cx="12" cy="12" r="4"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                                <div style="flex: 1; padding: 10px 12px; background: rgba(55,232,163,0.08); border: 1px solid rgba(55,232,163,0.2); border-radius: 10px; text-align: center;">
+                                    <div style="font-size: 10px; color: #37E8A3; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">ONLINE</div>
+                                </div>
+                                <div style="flex: 1; padding: 10px 12px; background: rgba(78,141,255,0.08); border: 1px solid rgba(78,141,255,0.2); border-radius: 10px; text-align: center;">
+                                    <div style="font-size: 10px; color: #4E8DFF; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">SYNCED 5M</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; padding: 14px 16px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 16px;">
+                                <span style="font-size: 12px; color: #7D8B98; font-weight: 600;">Battery</span>
+                                <span style="font-size: 14px; color: #F3F5F7; font-weight: 700;">62%</span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">HRV</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">SLEEP</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">TEMP</div>
+                                <div style="padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 11px; color: #7D8B98; font-weight: 600; text-align: center;">SpO₂</div>
+                            </div>
+                            <div class="tooltip">
+                                <div class="tooltip-title">InTEAM Ring</div>
+                                <div class="tooltip-text">24/7 passive monitoring: PPG, HRV, temperature, SpO₂, sleep stages (light/deep/REM). Minimal interference, ideal for continuous wear</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-label">COMING SOON</div>
+                        
+                        <div class="glass-card" style="padding: 20px; opacity: 0.5; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 15px; font-weight: 600; color: #F3F5F7; margin-bottom: 4px;">InTEAM EarClip</div>
+                                    <div style="font-size: 11px; color: #7D8B98; font-weight: 600;">Q2 2025 • Core Temp Specialist</div>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: rgba(247,184,78,0.12); border: 1px solid rgba(247,184,78,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" style="stroke: #F7B84E; stroke-width: 2; fill: none;">
+                                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card" style="padding: 20px; opacity: 0.5;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 15px; font-weight: 600; color: #F3F5F7; margin-bottom: 4px;">Clinical Adapter</div>
+                                    <div style="font-size: 11px; color: #7D8B98; font-weight: 600;">Q3 2025 • Medical-Grade Hub</div>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: rgba(240,78,78,0.12); border: 1px solid rgba(240,78,78,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" style="stroke: #F04E4E; stroke-width: 2; fill: none;">
+                                        <path d="M12 2v20M2 12h20M17 7l-5 5-5-5"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Doctor Portal -->
+            <div class="slide" id="slide6">
+                <div class="desktop">
+                    <div class="top-bar">
+                        <div class="logo-section">
+                            <div class="logo">⚕</div>
+                            <div class="brand">InTEAM Health</div>
+                            <div class="portal-label">DOCTOR PORTAL</div>
+                        </div>
+                        
+                        <div class="top-actions">
+                            <div class="notifications tooltip-trigger">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                                <div class="notification-badge">3</div>
+                                <div class="tooltip">
+                                    <div class="tooltip-title">Real-Time Alerts</div>
+                                    <div class="tooltip-text">Critical patient events trigger instant notifications. AI prioritizes alerts by urgency: red (critical), yellow (warning), green (milestone)</div>
+                                </div>
+                            </div>
+                            <div class="doctor-profile">
+                                <div class="doctor-avatar">SC</div>
+                                <div class="doctor-name">Dr. Sarah Chen</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="main-content">
+                        <div class="sidebar">
+                            <div class="sidebar-section">
+                                <div class="sidebar-title">ACTIVE PATIENTS</div>
+                                
+                                <div class="patient-item alert critical active tooltip-trigger">
+                                    <div class="patient-name">Michael Torres</div>
+                                    <div class="patient-id">ID: MT-4892</div>
+                                    <div class="patient-status">
+                                        <div class="status-dot critical"></div>
+                                        <span class="status-text critical">CRITICAL</span>
+                                    </div>
+                                    <div class="tooltip">
+                                        <div class="tooltip-title">Critical Patient</div>
+                                        <div class="tooltip-text">Irregular heart rhythm detected 2min ago. AI flagged for immediate review. EMS dispatch standby enabled</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="patient-item alert warning tooltip-trigger">
+                                    <div class="patient-name">Jennifer Walsh</div>
+                                    <div class="patient-id">ID: JW-3421</div>
+                                    <div class="patient-status">
+                                        <div class="status-dot warning"></div>
+                                        <span class="status-text warning">ELEVATED BP</span>
+                                    </div>
+                                    <div class="tooltip">
+                                        <div class="tooltip-title">Warning Status</div>
+                                        <div class="tooltip-text">Blood pressure 148/94 exceeds patient baseline. AI recommends medication adjustment review</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="patient-item tooltip-trigger">
+                                    <div class="patient-name">Robert Kim</div>
+                                    <div class="patient-id">ID: RK-7823</div>
+                                    <div class="patient-status">
+                                        <div class="status-dot stable"></div>
+                                        <span class="status-text stable">STABLE</span>
+                                    </div>
+                                    <div class="tooltip">
+                                        <div class="tooltip-title">Stable Patient</div>
+                                        <div class="tooltip-text">Post-surgical recovery on track. All vitals within normal range. Recovery milestone reached 1h ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard">
+                            <div class="dashboard-header">
+                                <div class="dashboard-title">Patient: Michael Torres</div>
+                                <div class="dashboard-actions">
+                                    <button class="action-btn-portal tooltip-trigger">
+                                        Export Report
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Export Report</div>
+                                            <div class="tooltip-text">Generate PDF with vital trends, AI insights, and clinical notes for insurance/records/specialist referral</div>
+                                        </div>
+                                    </button>
+                                    <button class="action-btn-portal tooltip-trigger">
+                                        Initiate Call
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Telehealth Video</div>
+                                            <div class="tooltip-text">Launch secure video consultation with live vital monitoring overlay. HIPAA-compliant connection</div>
+                                        </div>
+                                    </button>
+                                    <button class="action-btn-portal primary tooltip-trigger">
+                                        Alert EMS
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Emergency Dispatch</div>
+                                            <div class="tooltip-text">Instant EMS notification with patient location (GPS), current vitals, medical history. Life Alert integration</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="alert-queue">
+                                <div class="section-header">
+                                    <div class="section-title">Priority Alerts</div>
+                                </div>
+                                
+                                <div class="alert-grid">
+                                    <div class="alert-card critical tooltip-trigger">
+                                        <div class="alert-header">
+                                            <div class="alert-patient">M. Torres</div>
+                                            <div class="alert-time">2m ago</div>
+                                        </div>
+                                        <div class="alert-message">Irregular heart rhythm detected</div>
+                                        <div class="alert-value">142 bpm</div>
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Arrhythmia Detection</div>
+                                            <div class="tooltip-text">AI detected abnormal ECG pattern. Possible AFib. Continuous monitoring active. Patient notified</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert-card warning tooltip-trigger">
+                                        <div class="alert-header">
+                                            <div class="alert-patient">J. Walsh</div>
+                                            <div class="alert-time">18m ago</div>
+                                        </div>
+                                        <div class="alert-message">Blood pressure elevated</div>
+                                        <div class="alert-value">148/94</div>
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Hypertension Alert</div>
+                                            <div class="tooltip-text">BP exceeds safe threshold for this patient. Trend shows gradual increase over 3 days. Medication review recommended</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert-card normal tooltip-trigger">
+                                        <div class="alert-header">
+                                            <div class="alert-patient">R. Kim</div>
+                                            <div class="alert-time">1h ago</div>
+                                        </div>
+                                        <div class="alert-message">Recovery milestone reached</div>
+                                        <div class="alert-value">92/100</div>
+                                        <div class="tooltip">
+                                            <div class="tooltip-title">Recovery Milestone</div>
+                                            <div class="tooltip-text">Post-surgical patient reached target recovery score. Vitals stable, inflammation markers down. Discharge evaluation ready</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="section-header">
+                                <div class="section-title">Live Vital Monitoring</div>
+                            </div>
+                            
+                            <div class="monitoring-grid">
+                                <div class="monitor-card tooltip-trigger">
+                                    <div class="monitor-header">
+                                        <div class="monitor-title">Michael Torres (MT-4892)</div>
+                                        <div class="monitor-status" style="background: rgba(240,78,78,0.12); border-color: rgba(240,78,78,0.3); color: #F04E4E;">CRITICAL</div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">Heart Rate</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">142 bpm</span>
+                                            <div class="vital-indicator elevated"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">SpO₂</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">96%</span>
+                                            <div class="vital-indicator normal"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">Blood Pressure</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">138/88</span>
+                                            <div class="vital-indicator elevated"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tooltip">
+                                        <div class="tooltip-title">Multi-Patient Dashboard</div>
+                                        <div class="tooltip-text">Real-time monitoring of multiple patients simultaneously. Color-coded status indicators. Auto-refresh every 10 seconds</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="monitor-card tooltip-trigger">
+                                    <div class="monitor-header">
+                                        <div class="monitor-title">Jennifer Walsh (JW-3421)</div>
+                                        <div class="monitor-status" style="background: rgba(247,184,78,0.12); border-color: rgba(247,184,78,0.3); color: #F7B84E;">WARNING</div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">Heart Rate</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">76 bpm</span>
+                                            <div class="vital-indicator normal"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">SpO₂</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">98%</span>
+                                            <div class="vital-indicator normal"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="vital-row">
+                                        <div class="vital-label">Blood Pressure</div>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="vital-value">148/94</span>
+                                            <div class="vital-indicator elevated"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tooltip">
+                                        <div class="tooltip-title">Remote Patient Monitoring</div>
+                                        <div class="tooltip-text">RPM service enables continuous oversight outside hospital. Medicare/insurance reimbursable. Reduces readmission rates</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="navigation">
+            <div class="nav-arrows">
+                <div class="nav-arrow" onclick="previousSlide()">‹</div>
+                <div class="nav-arrow" onclick="nextSlide()">›</div>
+            </div>
+            
+            <div class="nav-dot active" onclick="goToSlide(0)"></div>
+            <div class="nav-dot" onclick="goToSlide(1)"></div>
+            <div class="nav-dot" onclick="goToSlide(2)"></div>
+            <div class="nav-dot" onclick="goToSlide(3)"></div>
+            <div class="nav-dot" onclick="goToSlide(4)"></div>
+            <div class="nav-dot" onclick="goToSlide(5)"></div>
+            
+            <div class="slide-title">HOME DASHBOARD</div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const navDots = document.querySelectorAll('.nav-dot');
+        const slideTitle = document.querySelector('.slide-title');
+        
+        const slideTitles = [
+            'HOME DASHBOARD',
+            'LIVE VITALS',
+            'TRENDS & ANALYTICS',
+            'AI INSIGHTS',
+            'DEVICE MANAGEMENT',
+            'DOCTOR PORTAL'
+        ];
+        
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            navDots[currentSlide].classList.remove('active');
+            
+            currentSlide = index;
+            
+            slides[currentSlide].classList.add('active');
+            navDots[currentSlide].classList.add('active');
+            slideTitle.textContent = slideTitles[currentSlide];
+        }
+        
+        function nextSlide() {
+            const next = (currentSlide + 1) % slides.length;
+            goToSlide(next);
+        }
+        
+        function previousSlide() {
+            const prev = (currentSlide - 1 + slides.length) % slides.length;
+            goToSlide(prev);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+    </script>
+</body>
+</html>
